@@ -17,8 +17,11 @@ public class AuthService {
         this.jwtService = jwtService;
     }
     public void registerUser(String email, String rawPassword){
+
+        if(userRepository.existsByEmail(email)){
+            throw new IllegalArgumentException("Konto z podanym adresem e-mail już istnieje");
+        }
         String encodedPassword = passwordEncoder.encode(rawPassword);
-        // napisac walidacje pozniej
 
         User user = new User();
         user.setEmail(email);
@@ -30,7 +33,7 @@ public class AuthService {
 
     public String loginUser(String email, String rawPassword){
         User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("Nie znaleziono użytkownika o podanym adresie email"));
+                .orElseThrow(() -> new IllegalArgumentException("Nie znaleziono użytkownika o podanym adresie email"));
 
         if (!passwordEncoder.matches(rawPassword, user.getPassword())) {
             throw new RuntimeException("Błędne hasło");
