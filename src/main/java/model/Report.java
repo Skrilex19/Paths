@@ -50,6 +50,10 @@ public class Report {
         this.status = status;
         this.createdAt = createdAt;
     }
+    @PrePersist
+    protected void onCreate(){
+        this.createdAt = LocalDateTime.now();
+    }
     public Long getId(){
         return id;
     }
@@ -80,16 +84,17 @@ public class Report {
     public LocalDateTime getCreatedAt(){
         return createdAt;
     }
-    public void SetUser(User user){
+    public void setUser(User user){
         this.user = user;
     }
     public User getUser(){
         return user;
     }
-    public void SetCategory (Category category){
+    public void setCategory(Category category){
         this.category = category;
     }
     public Category getCategory(){
         return category;
     }
+
 }
