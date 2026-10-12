@@ -16,15 +16,19 @@ public class AuthService {
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
     }
-    public void registerUser(String email, String rawPassword){
+    public void registerUser(String email, String rawPassword, String nickname){
 
         if(userRepository.existsByEmail(email)){
             throw new IllegalArgumentException("Konto z podanym adresem e-mail już istnieje");
+        }
+        if(userRepository.existsByNickname(nickname)){
+            throw new IllegalArgumentException("Konto z podaną nazwa uzytkownika już istnieje");
         }
         String encodedPassword = passwordEncoder.encode(rawPassword);
 
         User user = new User();
         user.setEmail(email);
+        user.setNickname(nickname);
         user.setPassword(encodedPassword);
         user.setRole(model.Role.USER);
 

@@ -11,5 +11,8 @@ public record RegisterRequest(
 
         @NotBlank(message = "Hasło jest wymagane")
         @Size(min = 8, message = "Hasło musi mieć co najmniej 8 znaków")
-        String password
+        String password,
+
+        @NotBlank(message = "Nazwa użytkownika jest wymagana")
+        String nickname
 ) {}

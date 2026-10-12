@@ -1,10 +1,12 @@
 package dto;
 
 public record ReportResponse(
+        Long id,
         String description,
         String imageUrl,
         double lon,
         double lat,
-        String categoryName
+        String categoryName,
+        String authorNickname
 ) {
 }
