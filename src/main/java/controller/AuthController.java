@@ -25,13 +25,12 @@ public class AuthController {
 
     @PostMapping("/register")
     public Map<String, String> register(@Valid @RequestBody RegisterRequest request){
-        authService.registerUser(request.email(), request.password());
-        // napisać walidacje
+        authService.registerUser(request.email(), request.password(), request.nickname());
         return Map.of("message","Udalo sie zarejestrować");
     }
     @PostMapping("/login")
-    public String login(@Valid @RequestBody LoginRequest request){
+    public Map<String, String> login(@Valid @RequestBody LoginRequest request){
         String token = authService.loginUser(request.email(), request.password());
-        return token;
+        return Map.of("token", token);
     }
 }

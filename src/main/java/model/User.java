@@ -25,6 +25,9 @@ public class User implements UserDetails {
     @Column(nullable = false)
     private Role role;
 
+    @Column(nullable = false, unique = true, length = 50)
+    private String nickname;
+
     public User(){
 
     }
@@ -66,6 +69,13 @@ public class User implements UserDetails {
     }
     public Role getRole(){
         return role;
+    }
+
+    public void setNickname(String nickname){
+        this.nickname = nickname;
+    }
+    public String getNickname(){
+        return nickname;
     }
 
 }

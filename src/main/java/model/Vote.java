@@ -50,13 +50,13 @@ public class Vote {
     public LocalDateTime getCreatedAt(){
         return createdAt;
     }
-    public void SetUser(User user){
+    public void setUser(User user){
         this.user = user;
     }
     public User getUser(){
         return user;
     }
-    public void SetReport(Report report){
+    public void setReport(Report report){
         this.report = report;
     }
     public Report getReport(){

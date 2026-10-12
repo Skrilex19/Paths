@@ -30,11 +30,13 @@ public class ReportController {
     public List<ReportResponse> getReportsInRadius(@RequestParam double lon, @RequestParam double lat, @RequestParam(defaultValue = "3000") double radius){
         return reportService.getReportsInRadius(lon,lat,radius).stream()
                 .map(report -> new ReportResponse(
+                        report.getId(),
                         report.getDescription(),
                         report.getImageUrl(),
                         report.getLocation().getX(),
                         report.getLocation().getY(),
-                        report.getCategory().getName()
+                        report.getCategory().getName(),
+                        report.getUser().getNickname()
                 ))
                 .toList();
     }
