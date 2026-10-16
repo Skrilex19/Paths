@@ -5,6 +5,7 @@ import dto.ReportRequest;
 import dto.ReportResponse;
 import org.springframework.web.bind.annotation.*;
 import service.ReportService;
+import service.VoteService;
 
 import java.security.Principal;
 import java.util.List;
@@ -14,9 +15,11 @@ import java.util.Map;
 @RequestMapping("/api/reports")
 public class ReportController {
     private final ReportService reportService;
+    private final VoteService voteService;
 
-    ReportController(ReportService reportService){
+    ReportController(ReportService reportService, VoteService voteService){
         this.reportService = reportService;
+        this.voteService = voteService;
     }
 
     @PostMapping
@@ -24,6 +27,15 @@ public class ReportController {
 
         reportService.createReport(principal.getName(), request.description(), request.imageUrl(), request.lon(), request.lat(), request.categoryId());
         return Map.of("message", "Zgloszenie zostalo dodane");
+    }
+    @PostMapping("/{id}/vote")
+    public Map<String, String> vote(
+            @PathVariable Long id,
+            @RequestParam boolean isConfirmed,
+            Principal principal
+    ) {
+        voteService.voteOnReport(principal.getName(), id, isConfirmed);
+        return Map.of("Message", "Głos został zapisany pomyślnie");
     }
 
     @GetMapping("/nearby")
@@ -50,5 +62,6 @@ public class ReportController {
                 ))
                 .toList();
     }
+
 
 }

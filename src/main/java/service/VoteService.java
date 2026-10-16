@@ -3,10 +3,12 @@ package service;
 import model.Report;
 import model.User;
 import model.Vote;
+import org.springframework.stereotype.Service;
 import repository.ReportRepository;
 import repository.UserRepository;
 import repository.VoteRepository;
 
+@Service
 public class VoteService {
     private final VoteRepository voteRepository;
     private final ReportRepository reportRepository;
