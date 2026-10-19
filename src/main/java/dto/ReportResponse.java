@@ -7,6 +7,7 @@ public record ReportResponse(
         double lon,
         double lat,
         String categoryName,
-        String authorNickname
+        String authorNickname,
+        int radius
 ) {
 }

@@ -19,15 +19,19 @@ public class Category {
     @Column(name = "expiration_hours", nullable = false)
     private int expirationHours;
 
+    @Column(name = "radius_meters", nullable = false)
+    private int radius;
+
     public Category(){
 
     }
 
-    public Category(Long id, String name, String desc, int expiration_hours){
+    public Category(Long id, String name, String desc, int expiration_hours, int radius){
         this.id = id;
         this.name = name;
         this.description = desc;
         this.expirationHours = expiration_hours;
+        this.radius = radius;
     }
 
     public Long getId(){
@@ -50,5 +54,11 @@ public class Category {
     }
     public int getExpirationHours(){
         return expirationHours;
+    }
+    public void setRadius(int radius){
+        this.radius = radius;
+    }
+    public int getRadius(){
+        return radius;
     }
 }

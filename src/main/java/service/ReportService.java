@@ -56,4 +56,8 @@ public class ReportService {
     public List<Category> getAllCategories(){
         return categoryRepository.findAll();
     }
+
+    public List<Report> getReportsInBoundingBox(double minLon, double minLat, double maxLon, double maxLat){
+        return reportRepository.findReportsInBoundingBox(minLon, minLat, maxLon, maxLat);
+    }
 }

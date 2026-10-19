@@ -48,7 +48,8 @@ public class ReportController {
                         report.getLocation().getX(),
                         report.getLocation().getY(),
                         report.getCategory().getName(),
-                        report.getUser().getNickname()
+                        report.getUser().getNickname(),
+                        report.getCategory().getRadius()
                 ))
                 .toList();
     }
@@ -59,6 +60,21 @@ public class ReportController {
                         category.getId(),
                         category.getName(),
                         category.getDescription()
+                ))
+                .toList();
+    }
+    @GetMapping("/bbox")
+    public List<ReportResponse> getReportsInBoundingBox(@RequestParam double minLon, @RequestParam double minLat, @RequestParam double maxLon, @RequestParam double maxLat){
+        return reportService.getReportsInBoundingBox(minLon, minLat, maxLon, maxLat).stream()
+                .map(report -> new ReportResponse(
+                        report.getId(),
+                        report.getDescription(),
+                        report.getImageUrl(),
+                        report.getLocation().getX(),
+                        report.getLocation().getY(),
+                        report.getCategory().getName(),
+                        report.getUser().getNickname(),
+                        report.getCategory().getRadius()
                 ))
                 .toList();
     }
