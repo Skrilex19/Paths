@@ -60,4 +60,7 @@ public class ReportService {
     public List<Report> getReportsInBoundingBox(double minLon, double minLat, double maxLon, double maxLat){
         return reportRepository.findReportsInBoundingBox(minLon, minLat, maxLon, maxLat);
     }
+    public List<Report> getUserReports(String userEmail){
+        return reportRepository.findByUserEmailOrderByCreatedAtDesc(userEmail);
+    }
 }

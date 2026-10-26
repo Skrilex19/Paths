@@ -79,5 +79,22 @@ public class ReportController {
                 .toList();
     }
 
+    @GetMapping("/my")
+    public List<ReportResponse> getMyReports(Principal principal){
+        return reportService.getUserReports(principal.getName()).stream()
+                .map( report ->  new ReportResponse(
+                        report.getId(),
+                        report.getDescription(),
+                        report.getImageUrl(),
+                        report.getLocation().getX(),
+                        report.getLocation().getY(),
+                        report.getCategory().getName(),
+                        report.getUser().getNickname(),
+                        report.getCategory().getRadius()
+                ))
+                .toList();
+    }
+
+
 
 }

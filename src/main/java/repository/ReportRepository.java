@@ -15,4 +15,6 @@ public interface ReportRepository extends JpaRepository<Report, Long>{
 
     @Query(value = "SELECT * FROM reports WHERE ST_Within(location, ST_MakeEnvelope(:minLon,:minLat,:maxLon,:maxLat, 4326))", nativeQuery = true)
     List<Report> findReportsInBoundingBox(@Param("minLon") double minLon, @Param("minLat") double minLat, @Param("maxLon") double maxLon, @Param("maxLat") double maxLat);
+
+    List<Report> findByUserEmailOrderByCreatedAtDesc(String email);
 }

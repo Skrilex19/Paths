@@ -44,4 +44,7 @@ public class AuthService {
         }
         return jwtService.generateToken(user.getEmail());
     }
+    public String refreshToken(String email){
+        return jwtService.generateToken(email);
+    }
 }
