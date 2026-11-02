@@ -39,6 +39,9 @@ public class Report {
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;
 
+    @Column(name = "expires_at")
+    private LocalDateTime expiresAt;
+
     public Report(){};
     public Report(Long id, User user, Category category, Point location, String description, String imageUrl, ReportStatus status, LocalDateTime createdAt){
         this.id = id;
@@ -96,5 +99,6 @@ public class Report {
     public Category getCategory(){
         return category;
     }
-
+    public void setExpiresAt(LocalDateTime expiresAt){ this.expiresAt = expiresAt;}
+    public LocalDateTime getExpiresAt(){ return expiresAt;}
 }

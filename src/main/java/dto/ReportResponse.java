@@ -8,6 +8,8 @@ public record ReportResponse(
         double lat,
         String categoryName,
         String authorNickname,
-        int radius
+        int radius,
+        int confirmations,
+        int denials
 ) {
 }

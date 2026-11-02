@@ -32,10 +32,18 @@ public class ReportController {
     public Map<String, String> vote(
             @PathVariable Long id,
             @RequestParam boolean isConfirmed,
+            @RequestParam double lon,
+            @RequestParam double lat,
             Principal principal
     ) {
-        voteService.voteOnReport(principal.getName(), id, isConfirmed);
-        return Map.of("Message", "Głos został zapisany pomyślnie");
+        try {
+            voteService.voteOnReport(principal.getName(), id, isConfirmed, lon, lat);
+            return Map.of("message", "Głos został zapisany pomyślnie");
+        } catch (IllegalStateException | IllegalArgumentException e){
+            return Map.of("message", e.getMessage());
+        }
+
+
     }
 
     @GetMapping("/nearby")
@@ -49,7 +57,9 @@ public class ReportController {
                         report.getLocation().getY(),
                         report.getCategory().getName(),
                         report.getUser().getNickname(),
-                        report.getCategory().getRadius()
+                        report.getCategory().getRadius(),
+                        reportService.getConfirmationsCount(report),
+                        reportService.getDenialsCount(report)
                 ))
                 .toList();
     }
@@ -74,7 +84,9 @@ public class ReportController {
                         report.getLocation().getY(),
                         report.getCategory().getName(),
                         report.getUser().getNickname(),
-                        report.getCategory().getRadius()
+                        report.getCategory().getRadius(),
+                        reportService.getConfirmationsCount(report),
+                        reportService.getDenialsCount(report)
                 ))
                 .toList();
     }
@@ -90,11 +102,29 @@ public class ReportController {
                         report.getLocation().getY(),
                         report.getCategory().getName(),
                         report.getUser().getNickname(),
-                        report.getCategory().getRadius()
+                        report.getCategory().getRadius(),
+                        reportService.getConfirmationsCount(report),
+                        reportService.getDenialsCount(report)
                 ))
                 .toList();
     }
+    @DeleteMapping("/{id}")
+    public Map<String,String> deleteReport(@PathVariable Long id, Principal principal){
+        reportService.deleteReport(id, principal.getName());
+        return Map.of("message", "Zgłoszenie zostało usunięte");
+    }
 
+    @PutMapping("/{id}")
+    public Map<String, String> updateReport(
+            @PathVariable Long id,
+            @RequestBody Map<String, String> body,
+            Principal principal
+    )
+    {
+        String newDescription = body.getOrDefault("description", "");
+        reportService.updateReportDescription(id, principal.getName(), newDescription);
+        return Map.of("message", "Opis zgłoszenia został zaktualizowany");
+    }
 
 
 }
