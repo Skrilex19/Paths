@@ -70,6 +70,15 @@ public class ReportService {
     public List<Report> getUserReports(String userEmail){
         return  filterActiveReports(reportRepository.findByUserEmailOrderByCreatedAtDesc(userEmail));
     }
+    public List<Report> getAllActiveReports(String userEmail){
+        User currentUser = userRepository.findByEmail(userEmail)
+                .orElseThrow(() -> new IllegalArgumentException("Nie znaleziono użytkownika"));
+        if (currentUser.getRole() != Role.ADMIN) {
+            throw new SecurityException("Brak uprawnień administratora");
+        }
+        return filterActiveReports(reportRepository.findAll());
+    }
+
     public int getConfirmationsCount(Report report){
         return voteRepository.countByReportAndIsConfirmedTrue(report);
     }

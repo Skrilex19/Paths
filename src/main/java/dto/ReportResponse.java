@@ -10,6 +10,7 @@ public record ReportResponse(
         String authorNickname,
         int radius,
         int confirmations,
-        int denials
+        int denials,
+        String createdAt
 ) {
 }

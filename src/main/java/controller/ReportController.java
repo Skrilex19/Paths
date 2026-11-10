@@ -59,7 +59,8 @@ public class ReportController {
                         report.getUser().getNickname(),
                         report.getCategory().getRadius(),
                         reportService.getConfirmationsCount(report),
-                        reportService.getDenialsCount(report)
+                        reportService.getDenialsCount(report),
+                        report.getCreatedAt() != null ? report.getCreatedAt().toString() : ""
                 ))
                 .toList();
     }
@@ -86,7 +87,8 @@ public class ReportController {
                         report.getUser().getNickname(),
                         report.getCategory().getRadius(),
                         reportService.getConfirmationsCount(report),
-                        reportService.getDenialsCount(report)
+                        reportService.getDenialsCount(report),
+                        report.getCreatedAt() != null ? report.getCreatedAt().toString() : ""
                 ))
                 .toList();
     }
@@ -104,10 +106,30 @@ public class ReportController {
                         report.getUser().getNickname(),
                         report.getCategory().getRadius(),
                         reportService.getConfirmationsCount(report),
-                        reportService.getDenialsCount(report)
+                        reportService.getDenialsCount(report),
+                        report.getCreatedAt() != null ? report.getCreatedAt().toString() : ""
                 ))
                 .toList();
     }
+    @GetMapping("/all")
+    public List<ReportResponse> getAllReports(Principal principal){
+        return reportService.getAllActiveReports(principal.getName()).stream()
+                .map(report -> new ReportResponse(
+                        report.getId(),
+                        report.getDescription(),
+                        report.getImageUrl(),
+                        report.getLocation().getX(),
+                        report.getLocation().getY(),
+                        report.getCategory().getName(),
+                        report.getUser().getNickname(),
+                        report.getCategory().getRadius(),
+                        reportService.getConfirmationsCount(report),
+                        reportService.getDenialsCount(report),
+                        report.getCreatedAt() != null ? report.getCreatedAt().toString() : ""
+                ))
+                .toList();
+    }
+
     @DeleteMapping("/{id}")
     public Map<String,String> deleteReport(@PathVariable Long id, Principal principal){
         reportService.deleteReport(id, principal.getName());

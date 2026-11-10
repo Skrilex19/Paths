@@ -28,7 +28,7 @@ public class Report {
     @Column(nullable = false, length = 255)
     private String description;
 
-    @Column(name= "image_url", length = 255)
+    @Column(name= "image_url", columnDefinition = "TEXT")
     private String imageUrl;
 
     @Enumerated(EnumType.STRING)
