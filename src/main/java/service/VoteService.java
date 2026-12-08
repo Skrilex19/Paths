@@ -45,8 +45,9 @@ public class VoteService {
             throw new IllegalArgumentException("Nie możesz głosować na własne zgłoszenie");
         }
 
-        if (voteRepository.existsByUserAndReport(user,report)){
-            throw new IllegalArgumentException("Już oddałeś głos na to zgłoszenie");
+        var existingVoteOpt = voteRepository.findByUserAndReport(user, report);
+        if (existingVoteOpt.isPresent() && existingVoteOpt.get().getIsConfirmed() == isConfirmed){
+            throw new IllegalArgumentException("Już oddałeś taki głos na to zgłoszenie");
         }
 
         double distance = calculateDistanceMeters(userLon, userLat, report.getLocation().getX(), report.getLocation().getY());
@@ -57,7 +58,7 @@ public class VoteService {
 
         List<Vote> recentVotes = voteRepository.findTop3ByReportOrderByCreatedAtDesc(report);
 
-        Vote vote = new Vote();
+        Vote vote = existingVoteOpt.orElseGet(Vote::new);
         vote.setUser(user);
         vote.setReport(report);
         vote.setIsConfirmed(isConfirmed);
@@ -69,15 +70,28 @@ public class VoteService {
                 ? report.getExpiresAt()
                 : report.getCreatedAt().plusMinutes(baseMinutes);
 
+        boolean isChangingVote = existingVoteOpt.isPresent();
+
         if (isConfirmed){
             report.setStatus(ReportStatus.CONFIRMED);
             LocalDateTime maxExpires = now.plusMinutes(baseMinutes);
-            LocalDateTime boosted = currentExpires.plusMinutes(baseMinutes/2);
+            long bonusMinutes = isChangingVote
+                    ? (long) (baseMinutes * 0.45) + (baseMinutes / 2)
+                    : (baseMinutes / 2);
+            LocalDateTime boosted = currentExpires.plusMinutes(bonusMinutes);
             report.setExpiresAt(boosted.isAfter(maxExpires) ? maxExpires : boosted);
         }
         else {
-            boolean previousWasNegative = !recentVotes.isEmpty() && !recentVotes.get(0).getIsConfirmed();
+            boolean previousWasNegative = recentVotes.stream()
+                    .filter(v -> !v.getUser().getId().equals(user.getId()))
+                    .findFirst()
+                    .map(v-> !v.getIsConfirmed())
+                    .orElse(false);
+
             long penaltyMinutes = previousWasNegative ? (long) (baseMinutes * 0.70) : (long) (baseMinutes * 0.45);
+            if (isChangingVote){
+                penaltyMinutes += (baseMinutes / 2);
+            }
             LocalDateTime reduced = currentExpires.minusMinutes(penaltyMinutes);
             report.setExpiresAt(reduced);
 

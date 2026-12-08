@@ -8,6 +8,7 @@ import org.springframework.stereotype.Repository;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface VoteRepository extends JpaRepository<Vote, Long>{
@@ -20,5 +21,7 @@ public interface VoteRepository extends JpaRepository<Vote, Long>{
     int countByReportAndIsConfirmedFalse(Report report);
 
     List<Vote> findTop3ByReportOrderByCreatedAtDesc(Report report);
+
+    Optional<Vote> findByUserAndReport(User user, Report report);
 }
 

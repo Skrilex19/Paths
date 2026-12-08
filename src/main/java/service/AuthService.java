@@ -40,7 +40,7 @@ public class AuthService {
                 .orElseThrow(() -> new IllegalArgumentException("Nie znaleziono użytkownika o podanym adresie email"));
 
         if (!passwordEncoder.matches(rawPassword, user.getPassword())) {
-            throw new RuntimeException("Błędne hasło");
+            throw new IllegalArgumentException("Błędne hasło");
         }
         return jwtService.generateToken(user.getEmail());
     }

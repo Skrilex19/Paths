@@ -60,7 +60,8 @@ public class ReportController {
                         report.getCategory().getRadius(),
                         reportService.getConfirmationsCount(report),
                         reportService.getDenialsCount(report),
-                        report.getCreatedAt() != null ? report.getCreatedAt().toString() : ""
+                        report.getCreatedAt() != null ? report.getCreatedAt().toString() : "",
+                        report.getExpiresAt() != null ? report.getExpiresAt().toString() : ""
                 ))
                 .toList();
     }
@@ -88,7 +89,8 @@ public class ReportController {
                         report.getCategory().getRadius(),
                         reportService.getConfirmationsCount(report),
                         reportService.getDenialsCount(report),
-                        report.getCreatedAt() != null ? report.getCreatedAt().toString() : ""
+                        report.getCreatedAt() != null ? report.getCreatedAt().toString() : "",
+                        report.getExpiresAt() != null ? report.getExpiresAt().toString() : ""
                 ))
                 .toList();
     }
@@ -107,7 +109,8 @@ public class ReportController {
                         report.getCategory().getRadius(),
                         reportService.getConfirmationsCount(report),
                         reportService.getDenialsCount(report),
-                        report.getCreatedAt() != null ? report.getCreatedAt().toString() : ""
+                        report.getCreatedAt() != null ? report.getCreatedAt().toString() : "",
+                        report.getExpiresAt() != null ? report.getExpiresAt().toString() : ""
                 ))
                 .toList();
     }
@@ -125,7 +128,8 @@ public class ReportController {
                         report.getCategory().getRadius(),
                         reportService.getConfirmationsCount(report),
                         reportService.getDenialsCount(report),
-                        report.getCreatedAt() != null ? report.getCreatedAt().toString() : ""
+                        report.getCreatedAt() != null ? report.getCreatedAt().toString() : "",
+                        report.getExpiresAt() != null ? report.getExpiresAt().toString() : ""
                 ))
                 .toList();
     }
