@@ -23,5 +23,8 @@ public interface VoteRepository extends JpaRepository<Vote, Long>{
     List<Vote> findTop3ByReportOrderByCreatedAtDesc(Report report);
 
     Optional<Vote> findByUserAndReport(User user, Report report);
+
+    void deleteByUser(User user);
+
 }
 

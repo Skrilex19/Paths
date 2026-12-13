@@ -28,6 +28,12 @@ public class User implements UserDetails {
     @Column(nullable = false, unique = true, length = 50)
     private String nickname;
 
+    @Column(name = "two_factor_enabled", columnDefinition = "boolean default false")
+    private Boolean twoFactorEnabled = false;
+
+    @Column(name = "email_Verified", columnDefinition = "boolean default true")
+    private Boolean emailVerified = true;
+
     public User(){
 
     }
@@ -76,6 +82,20 @@ public class User implements UserDetails {
     }
     public String getNickname(){
         return nickname;
+    }
+
+    public boolean isTwoFactorEnabled(){
+        return Boolean.TRUE.equals(twoFactorEnabled);
+    }
+    public void setTwoFactorEnabled(boolean twoFactorEnabled){
+        this.twoFactorEnabled = twoFactorEnabled;
+    }
+
+    public boolean isEmailVerified(){
+        return emailVerified == null || emailVerified;
+    }
+    public void setEmailVerified(boolean emailVerified){
+        this.emailVerified = emailVerified;
     }
 
 }
