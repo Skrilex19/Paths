@@ -51,7 +51,11 @@ public class EmailService {
             }
         }
         System.out.println("=== [Email " + type + " ] Do: " + toEmail + " | KOD: " + code + "===");
-
+        if (toEmail == null || toEmail.endsWith(".test") || toEmail.endsWith(".local")
+            || toEmail.equalsIgnoreCase("test@test.com") || toEmail.equalsIgnoreCase("test@test")){
+            System.out.println("=== [KONTO TESTOWE] Pominięto wysyłkę SMTP do: " + toEmail + " ===");
+            return;
+        }
         try {
             SimpleMailMessage message = new SimpleMailMessage();
             if (fromEmail != null && !fromEmail.isBlank()){

@@ -12,6 +12,7 @@ public record ReportResponse(
         int confirmations,
         int denials,
         String createdAt,
-        String expiresAt
+        String expiresAt,
+        String locationName
 ) {
 }

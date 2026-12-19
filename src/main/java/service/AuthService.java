@@ -1,16 +1,10 @@
 package service;
 
-import model.CodeType;
-import model.Report;
-import model.User;
-import model.VerificationCode;
+import model.*;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import repository.ReportRepository;
-import repository.UserRepository;
-import repository.VerificationCodeRepository;
-import repository.VoteRepository;
+import repository.*;
 
 import java.security.SecureRandom;
 import java.time.LocalDateTime;
@@ -28,7 +22,9 @@ public class AuthService {
     private final SecureRandom secureRandom = new SecureRandom();
     private final ReportRepository reportRepository;
     private final VoteRepository voteRepository;
-    public AuthService(UserRepository userRepository, PasswordEncoder passwordEncoder, JwtService jwtService, VerificationCodeRepository verificationCodeRepository, EmailService emailService, ReportRepository reportRepository, VoteRepository voteRepository){
+    private final ForumThreadRepository forumThreadRepository;
+    private final ForumMessageRepository forumMessageRepository;
+    public AuthService(UserRepository userRepository, PasswordEncoder passwordEncoder, JwtService jwtService, VerificationCodeRepository verificationCodeRepository, EmailService emailService, ReportRepository reportRepository, VoteRepository voteRepository, ForumThreadRepository forumThreadRepository, ForumMessageRepository forumMessageRepository){
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
@@ -36,10 +32,12 @@ public class AuthService {
         this.emailService = emailService;
         this.reportRepository = reportRepository;
         this.voteRepository = voteRepository;
+        this.forumThreadRepository = forumThreadRepository;
+        this.forumMessageRepository = forumMessageRepository;
     }
     @Transactional
     public void registerUser(String email, String rawPassword, String nickname){
-        normalizeEmail(email);
+        email = normalizeEmail(email);
         if(userRepository.existsByEmail(email)){
             throw new IllegalArgumentException("Konto z podanym adresem e-mail już istnieje");
         }
@@ -63,7 +61,7 @@ public class AuthService {
 
     @Transactional
     public Map<String, Object> loginUser(String email, String rawPassword){
-        normalizeEmail(email);
+        email = normalizeEmail(email);
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new IllegalArgumentException("Nie znaleziono użytkownika o podanym adresie email"));
 
@@ -97,7 +95,7 @@ public class AuthService {
 
     @Transactional
     public String verify2faCode(String email, String code){
-        normalizeEmail(email);
+        email = normalizeEmail(email);
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new IllegalArgumentException("Nie znaleziono użytkownika"));
 
@@ -110,7 +108,7 @@ public class AuthService {
 
     @Transactional
     public void verifyEmail(String email, String code){
-        normalizeEmail(email);
+        email = normalizeEmail(email);
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new IllegalArgumentException("Nie znaleziono użytkownika"));
         VerificationCode vc = validateCode(user, code, CodeType.EMAIL_VERIFICATION);
@@ -123,7 +121,7 @@ public class AuthService {
 
     @Transactional
     public void requestPasswordChangeCode(String email, String currentPassword, String newPassword){
-        normalizeEmail(email);
+        email =normalizeEmail(email);
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new IllegalArgumentException("Nie znaleziono uzytkownika"));
 
@@ -160,6 +158,7 @@ public class AuthService {
 
     @Transactional
     public void requestPasswordReset(String email){
+        email = normalizeEmail(email);
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new IllegalArgumentException("Nie znaleziono użytkownika"));
 
@@ -168,7 +167,7 @@ public class AuthService {
 
     @Transactional
     public void resetPassword(String email, String code, String newPassword){
-        normalizeEmail(email);
+        email = normalizeEmail(email);
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new IllegalArgumentException("Nie znaleziono użytkownika"));
         validatePasswordStrength(newPassword);
@@ -213,9 +212,21 @@ public class AuthService {
 
         verificationCodeRepository.deleteByUser(user);
         voteRepository.deleteByUser(user);
+        forumMessageRepository.deleteByUser(user);
+
+        List<ForumThread> userThreads = forumThreadRepository.findByUser(user);
+        for (ForumThread thread : userThreads){
+            forumMessageRepository.deleteByThreadId(thread.getId());
+            forumThreadRepository.delete(thread);
+        }
 
         List<Report> userReports = reportRepository.findByUserEmailOrderByCreatedAtDesc(email);
         for (Report report : userReports) {
+            List<ForumThread> linkedThreads = forumThreadRepository.findByReportIdOrderByCreatedAtDesc(report.getId());
+            for (ForumThread thread : linkedThreads){
+                thread.setReport(null);
+                forumThreadRepository.save(thread);
+            }
             voteRepository.deleteByReportId(report.getId());
             reportRepository.delete(report);
         }

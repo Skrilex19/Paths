@@ -41,6 +41,10 @@ public class VoteService {
         Report report = reportRepository.findById(reportId)
                 .orElseThrow(() -> new IllegalArgumentException("Nie znaleziono zgłoszenia"));
 
+        if (report.getStatus() == ReportStatus.CLEARED || report.getStatus() == ReportStatus.EXPIRED){
+            throw new IllegalArgumentException("To zgłoszenie już wygasło lub zostało usuniete");
+        }
+
         if (report.getUser().getEmail().equals(userEmail)){
             throw new IllegalArgumentException("Nie możesz głosować na własne zgłoszenie");
         }

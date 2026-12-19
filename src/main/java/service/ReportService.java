@@ -1,24 +1,18 @@
 package service;
 
 import dto.CategoryResponse;
-import model.Category;
-import model.Report;
-import model.ReportStatus;
-import model.User;
+import model.*;
 import org.locationtech.jts.geom.Coordinate;
 import org.locationtech.jts.geom.GeometryFactory;
 import org.locationtech.jts.geom.Point;
 import org.locationtech.jts.geom.PrecisionModel;
 import org.springframework.stereotype.Service;
-import repository.CategoryRepository;
-import repository.ReportRepository;
-import repository.UserRepository;
+import repository.*;
 
 import java.time.LocalDateTime;
 import java.util.List;
-import model.Role;
+
 import org.springframework.transaction.annotation.Transactional;
-import repository.VoteRepository;
 
 @Service
 public class ReportService {
@@ -27,17 +21,21 @@ public class ReportService {
     private final UserRepository userRepository;
     private final CategoryRepository categoryRepository;
     private final VoteRepository voteRepository;
+    private final ForumThreadRepository forumThreadRepository;
+    private final GeocodingService geocodingService;
 
     private final GeometryFactory geometryFactory = new GeometryFactory(new PrecisionModel(), 4326);
 
-    public ReportService(ReportRepository reportRepository, UserRepository userRepository, CategoryRepository categoryRepository, VoteRepository voteRepository){
+    public ReportService(ReportRepository reportRepository, UserRepository userRepository, CategoryRepository categoryRepository, VoteRepository voteRepository, ForumThreadRepository forumThreadRepository, GeocodingService geocodingService){
         this.reportRepository = reportRepository;
         this.userRepository = userRepository;
         this.categoryRepository = categoryRepository;
         this.voteRepository = voteRepository;
+        this.forumThreadRepository = forumThreadRepository;
+        this.geocodingService = geocodingService;
     }
 
-    public void createReport(String userEmail, String description, String imageUrl, double lon, double lat, Long categoryId){
+    public void createReport(String userEmail, String description, String imageUrl, double lon, double lat, Long categoryId, String locationName){
         User user = userRepository.findByEmail(userEmail)
                 .orElseThrow(() -> new IllegalArgumentException("Nie znaleziono użytkownika"));
 
@@ -54,7 +52,18 @@ public class ReportService {
         report.setUser(user);
         report.setCategory(category);
         report.setExpiresAt(LocalDateTime.now().plusHours(category.getExpirationHours()));
+
+        String resolvedLocation = (locationName != null && !locationName.isBlank())
+                ? locationName.trim()
+                : geocodingService.resolveLocationName(lon,lat);
+        if (resolvedLocation != null && resolvedLocation.length() > 120){
+            resolvedLocation = resolvedLocation.substring(0,120);
+        }
+        report.setLocationName(resolvedLocation);
         reportRepository.save(report);
+    }
+    public String resolveLocationName(double lon, double lat){
+        return geocodingService.resolveLocationName(lon,lat);
     }
     public List<Report> getReportsInRadius(double lon, double lat, double radiusInMeters){
         return filterActiveReports(reportRepository.findReportsWithinRadius(lon,lat,radiusInMeters));
@@ -99,7 +108,11 @@ public class ReportService {
         if (!isOwner && !isAdmin){
             throw new SecurityException("Brak uprawnien do usunięcia tego zgłoszenia");
         }
-
+        List<ForumThread> linkedThreads = forumThreadRepository.findByReportIdOrderByCreatedAtDesc(reportId);
+        for (ForumThread thread : linkedThreads){
+            thread.setReport(null);
+            forumThreadRepository.save(thread);
+        }
         voteRepository.deleteByReportId(reportId);
         reportRepository.delete(report);
     }
