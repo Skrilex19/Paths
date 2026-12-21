@@ -1,0 +1,20 @@
+spring.application.name=paths
+
+# PostgreSQL + PostGIS (matches docker-compose.yml)
+spring.datasource.url=jdbc:postgresql://localhost:5432/paths_db
+spring.datasource.username=admin
+spring.datasource.password=admin
+
+spring.jpa.hibernate.ddl-auto=update
+spring.jpa.show-sql=false
+
+# Secret key used to sign JWT tokens (use at least 32 random characters)
+jwt.secret=CHANGE_ME_TO_A_STRONG_SECRET_KEY_AT_LEAST_32_CHARS
+
+# SMTP configuration for OTP emails (example: Gmail with App Password)
+spring.mail.host=smtp.gmail.com
+spring.mail.port=587
+spring.mail.username=your.app.email@gmail.com
+spring.mail.password=YOUR_GMAIL_APP_PASSWORD
+spring.mail.properties.mail.smtp.auth=true
+spring.mail.properties.mail.smtp.starttls.enable=true
